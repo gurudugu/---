@@ -1,0 +1,27 @@
+name: Malnote Android
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: bash prepare.sh
+      - run: mkdir tests && javac -encoding UTF-8 -d tests Notes.java Check.java && java -cp tests kr.malnote.personal.Check
+      - run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Malnote-APK
+          path: Malnote.apk
+          if-no-files-found: error
